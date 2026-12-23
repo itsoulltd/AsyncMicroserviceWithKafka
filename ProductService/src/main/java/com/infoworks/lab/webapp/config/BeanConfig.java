@@ -6,6 +6,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.infoworks.objects.MessageParser;
 import com.infoworks.queue.TaskDispatchQueue;
 import com.infoworks.tasks.queue.TaskQueue;
+import com.infoworks.utils.jmsq.AbstractJmsQueue;
 import com.infoworks.utils.services.iResources;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
@@ -58,7 +59,7 @@ public class BeanConfig {
     }
 
     @Bean("ProductServiceQuery")
-    TaskQueue getProductServiceQuery(
+    AbstractJmsQueue getProductServiceQuery(
             @Qualifier("kafkaTextTemplate") KafkaTemplate template
             , @Value("${topic.product.execute}") String exe
             , @Value("${topic.product.abort}") String abort

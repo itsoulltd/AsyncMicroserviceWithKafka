@@ -19,7 +19,7 @@ public class TaskQueueManager extends AbstractJmsQueueManager {
 
     private static final Logger logger = Logger.getLogger("TaskQueueManager");
 
-    public TaskQueueManager(@Qualifier("taskDispatchQueue") QueuedTaskStateListener listener) {
+    public TaskQueueManager(@Qualifier("ProductServiceQuery") QueuedTaskStateListener listener) {
         super(listener);
     }
 
