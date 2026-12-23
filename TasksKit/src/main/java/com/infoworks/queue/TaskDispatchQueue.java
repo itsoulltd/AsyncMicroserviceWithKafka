@@ -1,4 +1,4 @@
-package com.infoworks.lab.domain.queue;
+package com.infoworks.queue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.infoworks.objects.Message;
@@ -6,28 +6,26 @@ import com.infoworks.tasks.Task;
 import com.infoworks.tasks.queue.TaskQueue;
 import com.infoworks.utils.jmsq.AbstractJmsQueue;
 import com.infoworks.utils.jmsq.JmsMessage;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.stereotype.Component;
 
-@Component("taskDispatchQueue")
 public class TaskDispatchQueue extends AbstractJmsQueue {
 
-    private KafkaTemplate<String, String> kafkaTemplate;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final String exeQueue;
+    private final String abortQueue;
     private ObjectMapper objectMapper;
 
-    public TaskDispatchQueue(@Qualifier("kafkaTextTemplate") KafkaTemplate kafkaTemplate
-            , ObjectMapper objectMapper) {
+    public TaskDispatchQueue(KafkaTemplate<String, String> kafkaTemplate, String exeQueue, String abortQueue) {
         this.kafkaTemplate = kafkaTemplate;
-        this.objectMapper = objectMapper;
+        this.exeQueue = exeQueue;
+        this.abortQueue = abortQueue;
     }
 
-    @Value("${topic.product.execute}")
-    private String exeQueue;
-
-    @Value("${topic.product.abort}")
-    private String abortQueue;
+    public TaskDispatchQueue(KafkaTemplate<String, String> kafkaTemplate, String exeQueue, String abortQueue
+            , ObjectMapper objectMapper) {
+        this(kafkaTemplate, exeQueue, abortQueue);
+        this.objectMapper = objectMapper;
+    }
 
     @Override
     public TaskQueue add(Task task) {

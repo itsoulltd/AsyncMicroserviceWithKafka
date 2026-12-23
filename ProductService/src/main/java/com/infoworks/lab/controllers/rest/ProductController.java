@@ -9,14 +9,11 @@ import com.infoworks.tasks.OrderTask;
 import com.infoworks.tasks.Task;
 import com.infoworks.tasks.queue.TaskQueue;
 import com.infoworks.tasks.stack.TaskCompletionListener;
-import com.infoworks.utils.JmsMessageUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -30,18 +27,15 @@ public class ProductController implements TaskCompletionListener {
 
     private static Logger LOG = LoggerFactory.getLogger(ProductController.class.getSimpleName());
     private TaskQueue queue;
-    private KafkaTemplate<String, String> kafkaTemplate;
-    private String orderQueue;
+    private TaskQueue orderQueue;
     private ObjectMapper mapper;
 
-    public ProductController(@Qualifier("taskDispatchQueue") TaskQueue queue
-            , @Qualifier("kafkaTextTemplate") KafkaTemplate kafkaTemplate
-            , @Value("${topic.order.execute}") String orderQueue
+    public ProductController(@Qualifier("ProductServiceQuery") TaskQueue queue
+            , @Qualifier("OrderServiceQuery") TaskQueue orderQueue
             , ObjectMapper mapper) {
         this.queue = queue;
         //Attaching Queue with task-completion-listener:- when a task get executed by the consumer.
         this.queue.onTaskComplete(this);
-        this.kafkaTemplate = kafkaTemplate;
         this.orderQueue = orderQueue;
         this.mapper = mapper;
     }
@@ -80,8 +74,7 @@ public class ProductController implements TaskCompletionListener {
             return ResponseEntity.status(400).body(response.setError("product_name did not set in the payload."));
 
         Task orderTask = new OrderTask(product_id, productInfo, random.nextBoolean());
-        String jmsMessage = JmsMessageUtil.convert(orderTask, mapper).toString();
-        kafkaTemplate.send(orderQueue, jmsMessage);
+        orderQueue.add(orderTask);
         //...
         response.setStatus(200)
                 .setMessage(String.format("Purchase for \"%s\" has been dispatched.", product_id));
