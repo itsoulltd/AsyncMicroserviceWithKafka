@@ -9,14 +9,11 @@ import com.infoworks.tasks.models.OptStatus;
 import com.infoworks.tasks.models.OrderResponse;
 import com.infoworks.tasks.queue.TaskQueue;
 import com.infoworks.tasks.stack.TaskStack;
-import com.infoworks.utils.JmsMessageUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,17 +28,14 @@ public class OrderController {
 
     private static Logger LOG = LoggerFactory.getLogger(OrderController.class.getSimpleName());
     private TaskQueue queue;
-    private KafkaTemplate<String, String> kafkaTemplate;
-    private String paymentQueue;
+    private TaskQueue paymentQueue;
     private ObjectMapper mapper;
 
-    public OrderController(@Qualifier("taskDispatchQueue") TaskQueue queue
-            , @Qualifier("kafkaTextTemplate") KafkaTemplate kafkaTemplate
-            , @Value("${topic.payment.execute}") String paymentQueue
+    public OrderController(@Qualifier("OrderServiceQuery") TaskQueue queue
+            , @Qualifier("PaymentServiceQuery") TaskQueue paymentQueue
             , ObjectMapper mapper) {
         this.queue = queue;
         this.queue.onTaskComplete(onTaskCompletion);
-        this.kafkaTemplate = kafkaTemplate;
         this.paymentQueue = paymentQueue;
         this.mapper = mapper;
     }
@@ -53,8 +47,7 @@ public class OrderController {
             if (response.getOptStatus() == OptStatus.CREATE) {
                 //paymentService.add(new PaymentTask(response.getOrderID(), response.getMessage()));
                 Task paymentTask = new PaymentTask(response.getOrderID(), response.getMessage());
-                String jmsMessage = JmsMessageUtil.convert(paymentTask, mapper).toString();
-                kafkaTemplate.send(paymentQueue, jmsMessage);
+                paymentQueue.add(paymentTask);
             } else {
                 //TODO:
             }

@@ -4,14 +4,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.infoworks.objects.MessageParser;
+import com.infoworks.queue.TaskDispatchQueue;
+import com.infoworks.tasks.queue.TaskQueue;
+import com.infoworks.utils.jmsq.AbstractJmsQueue;
 import com.infoworks.utils.services.iResources;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
 import org.redisson.config.Config;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.kafka.core.KafkaTemplate;
 
 @Configuration
 public class BeanConfig {
@@ -50,6 +56,24 @@ public class BeanConfig {
     @Bean
     public iResources getResourceService(){
         return iResources.create();
+    }
+
+    @Bean("OrderServiceQuery")
+    AbstractJmsQueue getOrderServiceQuery(
+            @Qualifier("kafkaTextTemplate") KafkaTemplate template
+            , @Value("${topic.order.execute}") String exe
+            , @Value("${topic.order.abort}") String abort
+            , ObjectMapper mapper) {
+        return new TaskDispatchQueue(template, exe, abort, mapper);
+    }
+
+    @Bean("PaymentServiceQuery")
+    TaskQueue getPaymentServiceQuery(
+            @Qualifier("kafkaTextTemplate") KafkaTemplate template
+            , @Value("${topic.payment.execute}") String exe
+            , @Value("${topic.payment.abort}") String abort
+            , ObjectMapper mapper) {
+        return new TaskDispatchQueue(template, exe, abort, mapper);
     }
 
 }
