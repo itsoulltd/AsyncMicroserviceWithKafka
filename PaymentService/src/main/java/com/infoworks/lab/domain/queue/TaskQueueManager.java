@@ -24,7 +24,7 @@ public class TaskQueueManager extends AbstractJmsQueueManager {
     private static final Logger logger = Logger.getLogger("TaskQueueManager");
     private DataSource dataSource;
 
-    public TaskQueueManager(@Qualifier("taskDispatchQueue") QueuedTaskStateListener listener
+    public TaskQueueManager(@Qualifier("PaymentServiceQuery") QueuedTaskStateListener listener
             , DataSource dataSource) {
         super(listener);
         this.dataSource = dataSource;
