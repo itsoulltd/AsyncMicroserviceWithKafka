@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.infoworks.objects.Message;
 import com.infoworks.tasks.OrderCancelTask;
 import com.infoworks.tasks.ShipmentTask;
-import com.infoworks.tasks.Task;
 import com.infoworks.tasks.models.OptStatus;
 import com.infoworks.tasks.models.PaymentResponse;
 import com.infoworks.tasks.queue.TaskQueue;
@@ -48,12 +47,10 @@ public class PaymentController {
             PaymentResponse response = (PaymentResponse) message;
             if (response.getOptStatus() == OptStatus.CREATE) {
                 //shippingService.add(new ShipmentTask(response.getOrderID(), response.getPaymentID(), response.getMessage()));
-                Task shippingTask = new ShipmentTask(response.getOrderID(), response.getPaymentID(), response.getMessage());
-                deliveryQueue.add(shippingTask);
+                deliveryQueue.add(new ShipmentTask(response.getOrderID(), response.getPaymentID(), response.getMessage()));
             } else if (response.getOptStatus() == OptStatus.CANCEL) {
                 //orderService.add(new OrderCancelTask(response.getOrderID(), response.getMessage()));
-                Task orderCancelTask = new OrderCancelTask(response.getOrderID(), response.getMessage());
-                orderQueue.add(orderCancelTask);
+                orderQueue.add(new OrderCancelTask(response.getOrderID(), response.getMessage()));
             } else {
                 //TODO:
             }

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.infoworks.objects.Message;
 import com.infoworks.sql.executor.QueryExecutor;
 import com.infoworks.tasks.PaymentTask;
-import com.infoworks.tasks.Task;
 import com.infoworks.tasks.models.OptStatus;
 import com.infoworks.tasks.models.OrderResponse;
 import com.infoworks.tasks.queue.TaskQueue;
@@ -46,8 +45,7 @@ public class OrderController {
             OrderResponse response = (OrderResponse) message;
             if (response.getOptStatus() == OptStatus.CREATE) {
                 //paymentService.add(new PaymentTask(response.getOrderID(), response.getMessage()));
-                Task paymentTask = new PaymentTask(response.getOrderID(), response.getMessage());
-                paymentQueue.add(paymentTask);
+                paymentQueue.add(new PaymentTask(response.getOrderID(), response.getMessage()));
             } else {
                 //TODO:
             }
